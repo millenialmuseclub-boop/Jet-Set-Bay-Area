@@ -1,0 +1,52 @@
+/* Fonts bundled locally so the app works offline on first launch. Same
+ * type pair as the Jet Set Bay Area pages on the website. */
+@import "@fontsource/cormorant-garamond/latin-400.css";
+@import "@fontsource/cormorant-garamond/latin-500.css";
+@import "@fontsource/cormorant-garamond/latin-600.css";
+@import "@fontsource/cormorant-garamond/latin-400-italic.css";
+@import "@fontsource/jost/latin-300.css";
+@import "@fontsource/jost/latin-400.css";
+@import "@fontsource/jost/latin-500.css";
+@import "tailwindcss";
+
+@theme {
+  /* Jet Set Bay Area: ivory, forest, charcoal, gold, terracotta, sage
+     (from the /bay-area/ section's design), distinct from Jet Set LatAM's parchment and rose. */
+  --color-ivory: #f3f0e8;
+  --color-paper: #fbfaf6;
+  --color-sage: #e7e8df;
+  --color-forest: #2c493a;
+  --color-forest-dark: #1f3529;
+  --color-charcoal: #201f1c;
+  --color-stone: #5f5b52;
+  --color-gold: #927a4d;
+  --color-gold-light: #c9b48a;
+  --color-terracotta: #a24d2c;
+  --font-display: "Cormorant Garamond", Georgia, serif;
+  --font-sans: "Jost", "Helvetica Neue", Arial, sans-serif;
+}
+
+* { -webkit-tap-highlight-color: transparent; }
+html, body, #root { min-height: 100%; }
+body {
+  margin: 0;
+  background: var(--color-ivory);
+  color: var(--color-charcoal);
+  font-family: var(--font-sans);
+  font-weight: 400;
+  -webkit-font-smoothing: antialiased;
+  overscroll-behavior-y: none;
+}
+::-webkit-scrollbar { display: none; }
+.font-display { font-family: var(--font-display); }
+.kicker { font-family: var(--font-sans); font-size: 11px; letter-spacing: .18em; text-transform: uppercase; font-weight: 500; }
+.pt-safe { padding-top: max(env(safe-area-inset-top), 0px); }
+.pb-nav { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
+.pb-safe { padding-bottom: env(safe-area-inset-bottom); }
+.rule { border-top: 1px solid color-mix(in srgb, var(--color-charcoal) 14%, transparent); }
+.chip { border: 1px solid color-mix(in srgb, var(--color-charcoal) 20%, transparent); border-radius: 999px; padding: 6px 14px; font-size: 13px; white-space: nowrap; }
+.chip[aria-pressed="true"] { background: var(--color-forest); border-color: var(--color-forest); color: var(--color-ivory); }
+.scroller { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 0 20px; }
+.scroller > * { scroll-snap-align: start; flex: none; }
+.cover-pattern { background-image: radial-gradient(circle at 20% 15%, rgb(255 255 255 / .14) 0 18%, transparent 19%), radial-gradient(circle at 85% 90%, rgb(255 255 255 / .08) 0 30%, transparent 31%); }
+:focus-visible { outline: 2px solid var(--color-gold); outline-offset: 2px; }
