@@ -26,13 +26,12 @@ jobs:
   release:
     runs-on: macos-latest
     timeout-minutes: 60
-    env:
-      APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
-      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
-      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
     steps:
       - name: Check signing secrets are set
         env:
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
         run: |
           missing=""
@@ -44,6 +43,33 @@ jobs:
             echo "::error::Missing repository secrets:$missing"
             exit 1
           fi
+
+      - name: Tidy the Apple IDs
+        # Picks the team ID, key ID and issuer ID out of whatever was pasted
+        # (extra words, spaces or line breaks). Never prints them.
+        env:
+          RAW_TEAM: ${{ secrets.APPLE_TEAM_ID }}
+          RAW_KEY: ${{ secrets.ASC_KEY_ID }}
+          RAW_ISSUER: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          python3 - <<'PY'
+          import os, re
+          def pick(name, raw, pat):
+              found = sorted(set(re.findall(pat, raw)))
+              if len(found) != 1:
+                  lines = len([l for l in raw.splitlines() if l.strip()])
+                  print(f"::error::{name} should hold one ID; found {len(found)} possible IDs in {lines} line(s) of text")
+                  raise SystemExit(1)
+              return found[0]
+          team = pick("APPLE_TEAM_ID", os.environ["RAW_TEAM"], r"(?<![A-Za-z0-9])[A-Z0-9]{10}(?![A-Za-z0-9])")
+          key = pick("ASC_KEY_ID", os.environ["RAW_KEY"], r"(?<![A-Za-z0-9])[A-Z0-9]{10}(?![A-Za-z0-9])")
+          iss = pick("ASC_ISSUER_ID", os.environ["RAW_ISSUER"].lower(), r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")
+          with open(os.environ["GITHUB_ENV"], "a") as f:
+              for k, v in (("APPLE_TEAM_ID", team), ("ASC_KEY_ID", key), ("ASC_ISSUER_ID", iss)):
+                  print(f"::add-mask::{v}")
+                  f.write(f"{k}={v}\n")
+          print("Apple IDs tidied")
+          PY
 
       - uses: actions/checkout@v4
 
