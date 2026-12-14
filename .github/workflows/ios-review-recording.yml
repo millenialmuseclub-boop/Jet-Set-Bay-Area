@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   record:
@@ -83,10 +83,10 @@ jobs:
           appId: com.jetsetbayarea.app
           ---
           - launchApp:
-              clearState: true
+              stopApp: true
           - extendedWaitUntil:
-              visible: "Today"
-              timeout: 20000
+              visible: "Regions"
+              timeout: 90000
           - waitForAnimationToEnd
           - swipe:
               direction: UP
@@ -161,6 +161,22 @@ jobs:
         run: |
           printf 'appId: com.jetsetbayarea.app\n---\n- launchApp\n- waitForAnimationToEnd\n' > review/warmup.yaml
           maestro test review/warmup.yaml || true
+          sleep 10
+          maestro hierarchy > review/hierarchy.json 2>/dev/null || true
+          python3 - <<'PY' || true
+          import json
+          seen=[]
+          def walk(n):
+              if isinstance(n,dict):
+                  for k,v in n.items():
+                      if isinstance(v,str) and v.strip() and any(w in k.lower() for w in ('text','label','title','value')):
+                          if v not in seen: seen.append(v)
+                      walk(v)
+              elif isinstance(n,list):
+                  for x in n: walk(x)
+          walk(json.load(open('review/hierarchy.json')))
+          print('ON SCREEN:', seen[:80])
+          PY
 
       - name: Record the walkthrough
         run: |
@@ -184,3 +200,14 @@ jobs:
           name: jet-set-bay-area-review-recording
           path: review/
           retention-days: 30
+
+      - name: Publish the recording to a branch
+        if: always()
+        run: |
+          mkdir pub
+          cp review/* pub/ || true
+          cd pub
+          git init -q -b app-review-recording
+          git add .
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "App Review recording (simulator)"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" app-review-recording
