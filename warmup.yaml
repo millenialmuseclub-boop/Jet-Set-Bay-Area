@@ -1,0 +1,4 @@
+appId: com.jetsetbayarea.app
+---
+- launchApp
+- waitForAnimationToEnd
