@@ -13,7 +13,9 @@ permissions:
 jobs:
   record:
     runs-on: macos-15-intel
-    timeout-minutes: 50
+    timeout-minutes: 60
+    env:
+      MAESTRO_DRIVER_STARTUP_TIMEOUT: "900000"
     steps:
       - uses: actions/checkout@v4
 
@@ -154,6 +156,11 @@ jobs:
               text: "Today"
           - waitForAnimationToEnd
           FLOW
+
+      - name: Warm up the Maestro driver
+        run: |
+          printf 'appId: com.jetsetbayarea.app\n---\n- launchApp\n- waitForAnimationToEnd\n' > review/warmup.yaml
+          maestro test review/warmup.yaml || true
 
       - name: Record the walkthrough
         run: |
